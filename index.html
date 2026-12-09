@@ -38,7 +38,40 @@
             </div>
         </div> -->
     </div>
+    <div class="edit-bg">
+        <div class="edit-box" role="dialog" aria-modal="true" aria-label="Edit user">
+            <button type="button" class="edit-close" aria-label="Close">&times;</button>
+            <form class="edit-form">
+                <div class="edit-grid">
+                    <label class="field">First name
+                        <input name="first_name" required>
+                    </label>
+                    <label class="field">Last name
+                        <input name="last_name" required>
+                    </label>
+                    <label class="field">Email
+                        <input name="email" type="email" required>
+                    </label>
+                    <div class="photo-cell">
+                        <button type="button" class="photo-btn" aria-label="Change photo">
+                            <img class="photo-preview" alt="">
+                            <span class="photo-overlay">
+                                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.8" aria-hidden="true">
+                                    <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+                                    <circle cx="12" cy="13" r="3.5" />
+                                </svg>
+                            </span>
+                        </button>
+                        <input class="photo-input" type="file" accept="image/*" hidden>
+                    </div>
+                </div>
+                <p class="edit-error" role="alert"></p>
+                <button type="submit" class="edit-save">Save changes</button>
+            </form>
+        </div>
+    </div>
     <script src="./app.js"></script>
 </body>
 
-</html> 
+</html>

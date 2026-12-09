@@ -1,6 +1,6 @@
 'use strict'
 const userBox = document.querySelector('.users')
-const apiName='https://cac05da5b158b77eff8d.free.beeceptor.com/api/users'
+const apiName = 'https://cac05da5b158b77eff8d.free.beeceptor.com/api/users'
 
 const userDatas = [
     {
@@ -8,42 +8,42 @@ const userDatas = [
         first_name: 'George',
         last_name: 'Bluth',
         avatar: 'https://reqres.in/img/faces/1-image.jpg',
-        id:1
+        id: 1
     },
     {
         email: 'janet.weaver@reqres.in',
         first_name: 'Janet',
         last_name: 'Weaver',
         avatar: 'https://reqres.in/img/faces/2-image.jpg',
-        id:2
+        id: 2
     },
     {
         email: 'emma.wong@reqres.in',
         first_name: 'Emma',
         last_name: 'Wong',
         avatar: 'https://reqres.in/img/faces/3-image.jpg',
-        id:3
+        id: 3
     },
     {
         email: 'eve.holt@reqres.in',
         first_name: 'Eve',
         last_name: 'Holt',
         avatar: 'https://reqres.in/img/faces/4-image.jpg',
-        id:4
+        id: 4
     },
     {
         email: 'charles.morris@reqres.in',
         first_name: 'Charles',
         last_name: 'Morris',
         avatar: 'https://reqres.in/img/faces/5-image.jpg',
-        id:5
+        id: 5
     },
     {
         email: 'tracey.ramos@reqres.in',
         first_name: 'Tracey',
         last_name: 'Ramos',
         avatar: 'https://reqres.in/img/faces/6-image.jpg',
-        id:6
+        id: 6
     }
 ];
 
@@ -51,10 +51,10 @@ const userDatas = [
 
 
 //adding users from database
-function addUsersHtml(users){
+function addUsersHtml(users) {
     users.forEach(user => {
         userBox.innerHTML +=
-        `
+            `
         <div class="user" data-id="${user.id}">
         <div class="info-box">
         <img class="user-img" src="${user.avatar}" alt="user image">
@@ -82,27 +82,27 @@ function addUsersHtml(users){
         <p class="message">message</p>
         </div>
         </div>
-        ` 
+        `
     })
 }
 
 
 //main function
-async function fetchUsers(){
+async function fetchUsers() {
     try {
-        const users= await fetch(apiName)
-        .then(res => {
-            if (!res.ok) throw new Error('Something went wrong!');
-            return res.json()
-        })
-        
+        const users = await fetch(apiName)
+            .then(res => {
+                if (!res.ok) throw new Error('Something went wrong!');
+                return res.json()
+            })
+
         //adding user
         addUsersHtml(users)
-        
+
     } catch (error) {
         console.log(error)
     }
-    
+
 }
 
 let preSettingBox = null
@@ -116,33 +116,142 @@ userBox.addEventListener('click', event => {
         preSettingBox.classList.remove('show');
     }
     settingBox.classList.toggle('show');
-    preSettingBox = settingBox.classList.contains('show') ? settingBox: null;
-}) 
+    preSettingBox = settingBox.classList.contains('show') ? settingBox : null;
+})
 
 //controlling setting menu buttons: .del-user
 userBox.addEventListener('click', event => {
     const delUser = event.target.closest('.del-user');
     if (!delUser) return;
-    const user = deevent.target.lUser.closest('.user')
+    const user = event.target.closest('.user')
     const userId = event.target.closest('.user').getAttribute('data-id')
-    console.log(userId)
     user.remove()
     fetch(`${apiName}/${userId}`, {
-        method: 'DELETE'
+        // method: 'DELETE'
     });
-}) 
+})
+
+const bg = document.querySelector('.edit-bg')
+const form = bg.querySelector('.edit-form')
+const preview = bg.querySelector('.photo-preview')
+const fileInput = bg.querySelector('.photo-input')
+const saveBtn = bg.querySelector('.edit-save')
+const errorText = bg.querySelector('.edit-error')
+const fields = form.elements
+let currentCard = null
 
 
-//controlling setting menu buttons: .edit-user
-// userBox.addEventListener('click', event => {
-    
-//     const editUser = event.target.closest('.edit-user');
-//     if (!editUser) return;
-//     const user = deevent.target.lUser.closest('.user')
-//     const userId = event.target.closest('.user').getAttribute('data-id')
-//     fetch(`${apiName}/${userId}`, {
-//         method: '.'
-//     })
-// }); 
-    
+
+// controlling setting menu buttons: .edit-user
+userBox.addEventListener('click', event => {
+
+    const editButton = event.target.closest('.edit-user');
+    if (!editButton) return;
+
+    currentCard = editButton.closest('.user')
+    const name = currentCard.querySelector('.user-name')
+    const [first, ...rest] = name.textContent.trim().split(' ')
+    fields.first_name.value = name.dataset.first ?? first
+    fields.last_name.value = name.dataset.last ?? rest.join(' ')
+    fields.email.value = currentCard.querySelector('.user-email').textContent.trim()
+    preview.src = currentCard.querySelector('.user-img').getAttribute('src')
+    fileInput.value = ''
+    errorText.textContent = ''
+    saveBtn.disabled = false
+
+    currentCard.querySelector('.setting-box').classList.remove('show')
+    bg.classList.add('open')
+    fields.first_name.focus()
+
+});
+
+
+const close = () => {
+    bg.classList.remove('open')
+    currentCard = null
+}
+
+//profile selection
+bg.querySelector('.photo-btn').addEventListener('click', () => fileInput.click())
+
+
+// Center-crop to a 256px square so the request stays small
+
+const MAX_CHARS = 1
+fileInput.addEventListener('change', async () => {
+    const file = fileInput.files[0]
+    if (!file) return
+    try {
+        const img = await createImageBitmap(file)
+        const side = Math.min(img.width, img.height)
+        const sx = (img.width - side) / 2
+        const sy = (img.height - side) / 2
+        const canvas = document.createElement('canvas')
+        const ctx = canvas.getContext('2d')
+        let url = ''
+
+        for (const size of [256, 192, 128, 96, 64]) {
+            canvas.width = canvas.height = size
+            ctx.fillStyle = 'white'
+            ctx.fillRect(0, 0, size, size)
+            ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size)
+            url = canvas.toDataURL('image/jpeg', 0.75)
+            if (url.length <= MAX_CHARS) break
+        }
+
+        preview.src = url
+        errorText.textContent = ''
+    } catch {
+        errorText.textContent = 'This file could not be read. Choose a JPG or PNG image.'
+    }
+})
+
+
+
+//submit button and sending datad to api
+form.addEventListener('submit', async event => {
+    event.preventDefault()
+    const card = currentCard
+    const data = {
+        first_name: fields.first_name.value.trim(),
+        last_name: fields.last_name.value.trim(),
+        email: fields.email.value.trim(),
+        avatar: preview.getAttribute('src')
+    }
+    saveBtn.disabled = true
+    errorText.textContent = ''
+
+    try {
+        const res = await fetch(`${apiName}/${card.dataset.id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        })
+        if (!res.ok) throw new Error(`Save failed: ${res.status}`)
+
+        const name = card.querySelector('.user-name')
+        name.textContent = `${data.first_name} ${data.last_name}`
+        name.dataset.first = data.first_name
+        name.dataset.last = data.last_name
+        card.querySelector('.user-email').textContent = data.email
+        card.querySelector('.user-img').src = data.avatar
+        if (currentCard === card) close()
+    } catch (error) {
+        console.log(error)
+        if (currentCard === card) {
+            errorText.textContent = 'Changes were not saved. Check your connection and try again.'
+            saveBtn.disabled = false
+        }
+    }
+})
+
+bg.addEventListener('click', event => {
+    if (event.target === bg || event.target.closest('.edit-close')) close()
+})
+document.addEventListener('keydown', event => { if (event.key === 'Escape') close() })
+
+
+
+
+
 fetchUsers()
