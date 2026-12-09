@@ -132,6 +132,7 @@ userBox.addEventListener('click', event => {
 })
 
 const bg = document.querySelector('.edit-bg')
+const box = bg.querySelector('.edit-box')
 const form = bg.querySelector('.edit-form')
 const preview = bg.querySelector('.photo-preview')
 const fileInput = bg.querySelector('.photo-input')
@@ -139,45 +140,66 @@ const saveBtn = bg.querySelector('.edit-save')
 const errorText = bg.querySelector('.edit-error')
 const fields = form.elements
 let currentCard = null
+const MAX_CHARS = 20000
+const PLACEHOLDER = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">' +
+    '<rect width="96" height="96" fill="#cdcdcd"/><circle cx="48" cy="38" r="16" fill="white"/>' +
+    '<path d="M16 96c0-20 14-32 32-32s32 12 32 32z" fill="white"/></svg>')
 
+let mode = 'edit'  // 'edit' | 'create'
+let openId = 0
 
-
-// controlling setting menu buttons: .edit-user
-userBox.addEventListener('click', event => {
-
-    const editButton = event.target.closest('.edit-user');
-    if (!editButton) return;
-
-    currentCard = editButton.closest('.user')
-    const name = currentCard.querySelector('.user-name')
-    const [first, ...rest] = name.textContent.trim().split(' ')
-    fields.first_name.value = name.dataset.first ?? first
-    fields.last_name.value = name.dataset.last ?? rest.join(' ')
-    fields.email.value = currentCard.querySelector('.user-email').textContent.trim()
-    preview.src = currentCard.querySelector('.user-img').getAttribute('src')
+function openModal(newMode, card = null) {
+    mode = newMode
+    currentCard = card
+    openId++
     fileInput.value = ''
     errorText.textContent = ''
     saveBtn.disabled = false
 
-    currentCard.querySelector('.setting-box').classList.remove('show')
+    if (mode === 'create') {
+        form.reset()
+        preview.src = PLACEHOLDER
+        saveBtn.textContent = 'Add user'
+        box.setAttribute('aria-label', 'Add user')
+    } else {
+        const name = card.querySelector('.user-name')
+        const [first, ...rest] = name.textContent.trim().split(' ')
+        fields.first_name.value = name.dataset.first ?? first
+        fields.last_name.value = name.dataset.last ?? rest.join(' ')
+        fields.email.value = card.querySelector('.user-email').textContent.trim()
+        preview.src = card.querySelector('.user-img').getAttribute('src')
+        saveBtn.textContent = 'Save changes'
+        box.setAttribute('aria-label', 'Edit user')
+        card.querySelector('.setting-box').classList.remove('show')
+    }
     bg.classList.add('open')
     fields.first_name.focus()
+}
 
-});
-
-
-const close = () => {
+function closeModal() {
     bg.classList.remove('open')
     currentCard = null
 }
 
+userBox.addEventListener('click', event => {
+    const editButton = event.target.closest('.edit-user')
+    if (editButton) openModal('edit', editButton.closest('.user'))
+    })
+
+document.querySelector('.add-user').addEventListener('click', () => openModal('create'))
+
+
+document.addEventListener('click', event => {
+    const closeBut = event.target.closest('.edit-close')
+    if (closeBut) closeModal()
+})
+document.addEventListener('keydown', event => { if (event.key === 'Escape') closeModal() })
+
+
 //profile selection
 bg.querySelector('.photo-btn').addEventListener('click', () => fileInput.click())
 
-
-// Center-crop to a 256px square so the request stays small
-
-const MAX_CHARS = 20000
 fileInput.addEventListener('change', async () => {
     const file = fileInput.files[0]
     if (!file) return
@@ -207,10 +229,39 @@ fileInput.addEventListener('change', async () => {
 })
 
 
+//api calls
+async function createUser(data) {
+    const res = await fetch(apiName, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+    })
+    if (!res.ok) throw new Error(`Create failed: ${res.status}`)
+    const created = await res.json()
+    addUsersHtml([{ ...data, ...created }])
+}
 
-//submit button and sending datad to api
+async function updateUser(card, data) {
+    const res = await fetch(`${apiName}/${card.dataset.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+    })
+    if (!res.ok) throw new Error(`Save failed: ${res.status}`)
+
+    const name = card.querySelector('.user-name')
+    name.textContent = `${data.first_name} ${data.last_name}`
+    name.dataset.first = data.first_name
+    name.dataset.last = data.last_name
+    card.querySelector('.user-email').textContent = data.email
+    card.querySelector('.user-img').src = data.avatar
+}
+
+//submit button: create or update depending on the mode
 form.addEventListener('submit', async event => {
     event.preventDefault()
+    const thisOpen = openId
+    const thisMode = mode
     const card = currentCard
     const data = {
         first_name: fields.first_name.value.trim(),
@@ -222,33 +273,17 @@ form.addEventListener('submit', async event => {
     errorText.textContent = ''
 
     try {
-        const res = await fetch(`${apiName}/${card.dataset.id}`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(data)
-        })
-        if (!res.ok) throw new Error(`Save failed: ${res.status}`)
-
-        const name = card.querySelector('.user-name')
-        name.textContent = `${data.first_name} ${data.last_name}`
-        name.dataset.first = data.first_name
-        name.dataset.last = data.last_name
-        card.querySelector('.user-email').textContent = data.email
-        card.querySelector('.user-img').src = data.avatar
-        if (currentCard === card) close()
+        if (thisMode === 'create') await createUser(data)
+        else await updateUser(card, data)
+        if (openId === thisOpen) closeModal()
     } catch (error) {
         console.log(error)
-        if (currentCard === card) {
-            errorText.textContent = 'Changes were not saved. Check your connection and try again.'
+        if (openId === thisOpen) {
+            errorText.textContent = 'Not saved. Check your connection and try again.'
             saveBtn.disabled = false
         }
     }
 })
-
-document.addEventListener('keydown', event => { if (event.key === 'Escape') close() })
-
-
-
 
 
 fetchUsers()
