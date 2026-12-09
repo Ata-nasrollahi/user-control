@@ -12,3 +12,7 @@ So, I built **User Control**, a simple project where you can manage your friends
 - **LinkedIn:** https://www.linkedin.com/in/ata-nasrollahi/
 - **Instagram:** https://www.instagram.com/ata.nasrolahi/
 - **GitHub:** https://github.com/Ata-nasrollahi
+
+### Note
+
+This project was built for learning and practice purposes only. It is not intended for everyday use.
