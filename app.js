@@ -127,7 +127,7 @@ userBox.addEventListener('click', event => {
     const userId = event.target.closest('.user').getAttribute('data-id')
     user.remove()
     fetch(`${apiName}/${userId}`, {
-        // method: 'DELETE'
+        method: 'DELETE'
     });
 })
 
