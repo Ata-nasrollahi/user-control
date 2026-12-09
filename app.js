@@ -16,7 +16,7 @@ function addUsersHtml(users) {
         <p class="user-email">${user.email}</p>
         </div>
         <div class="setting">
-        <div class="setting-box">
+        <div class="setting-box flip">
         <div class="row edit-user" style="border-bottom: 1px solid #ebebeb;">
         <p class="row-text">edit user</p>
         </div>
@@ -69,6 +69,14 @@ userBox.addEventListener('click', event => {
         preSettingBox.classList.remove('show');
     }
     settingBox.classList.toggle('show');
+    settingBox.classList.remove('flip'); 
+
+    if (settingBox.classList.contains('show')) {
+        const limit = document.documentElement.clientWidth - 8;
+        if (settingBox.getBoundingClientRect().right > limit) {
+            settingBox.classList.add('flip');
+        }
+    }
     preSettingBox = settingBox.classList.contains('show') ? settingBox : null;
 })
 

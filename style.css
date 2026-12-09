@@ -41,7 +41,7 @@ h6 {
 }
 
 .my-name {
-    
+
     font-size: large;
 }
 
@@ -222,6 +222,7 @@ h6 {
     display: none;
     opacity: 0;
     position: absolute;
+    z-index: 5;
     top: -20px;
     right: -120px;
     width: fit-content;
@@ -234,6 +235,11 @@ h6 {
     background-color: #fff;
     overflow: hidden;
     transition: all 0.2s linear;
+}
+
+.setting-box.flip {
+    right: calc(100% + 8px);
+    transition: none;
 }
 
 .row {
@@ -454,8 +460,8 @@ h6 {
 .add-user {
     all: unset;
     position: fixed;
-    bottom: -50px;
-    right: 0px;
+    bottom: 20px;
+    left: 20px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -496,6 +502,7 @@ h6 {
 }
 
 
+
 @keyframes edit-in {
     from {
         opacity: 0;
@@ -534,17 +541,21 @@ h6 {
 }
 
 @media (max-width: 450px) {
-    .header{
+    .header {
         height: 100px;
     }
-    .icon-big{
+
+    .icon-big {
         width: 55px;
     }
-    .my-name{
+
+    .my-name {
         font-weight: 500;
 
     }
-    .left , .left p{
+
+    .left,
+    .left p {
         font-size: 16px !important;
     }
 }
