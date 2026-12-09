@@ -1,6 +1,6 @@
 'use strict'
 const userBox = document.querySelector('.users')
-const apiName = 'https://cac05da5b158b77eff8d.free.beeceptor.com/api/users'
+const apiName = 'https://6b18f565024dcaf4a4c1a04d.mockapi.io/api/users/users'
 
 const userDatas = [
     {
@@ -177,7 +177,7 @@ bg.querySelector('.photo-btn').addEventListener('click', () => fileInput.click()
 
 // Center-crop to a 256px square so the request stays small
 
-const MAX_CHARS = 1
+const MAX_CHARS = 20000
 fileInput.addEventListener('change', async () => {
     const file = fileInput.files[0]
     if (!file) return
@@ -223,7 +223,7 @@ form.addEventListener('submit', async event => {
 
     try {
         const res = await fetch(`${apiName}/${card.dataset.id}`, {
-            method: 'PATCH',
+            method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(data)
         })
@@ -245,9 +245,6 @@ form.addEventListener('submit', async event => {
     }
 })
 
-bg.addEventListener('click', event => {
-    if (event.target === bg || event.target.closest('.edit-close')) close()
-})
 document.addEventListener('keydown', event => { if (event.key === 'Escape') close() })
 
 
